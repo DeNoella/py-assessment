@@ -1,64 +1,48 @@
 # AI Experts Assignment (Python)
 
-This assignment evaluates your ability to:
+This assignment evaluates the ability to:
 
 - set up a small Python project to run reliably (locally + in Docker),
 - pin dependencies for reproducible installs,
 - write focused tests to reproduce a bug,
 - implement a minimal, reviewable fix.
 
-## What you will do
+## Running Tests Locally
 
-### 1) Dockerfile (required)
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-Create a `Dockerfile` so the project can run the test suite in a non-interactive, CI-style environment.
+2. Run the test suite:
+   ```bash
+   pytest -v
+   ```
 
-Requirements:
+## Running Tests with Docker
 
-- requirements.txt exists and is used during build (pip install -r requirements.txt)
-- pytest must be included/pinned in requirements.txt
-- The image must run tests by default (use: `CMD ["python", "-m", "pytest", "-v"]`).
-- The build must install dependencies from `requirements.txt`.
+1. Build the Docker image:
+   ```bash
+   docker build -t ai-experts-assignment .
+   ```
 
-### 2) requirements.txt (required)
+2. Run the tests inside the container:
+   ```bash
+   docker run --rm ai-experts-assignment
+   ```
 
-Create a `requirements.txt` with pinned versions, using this format:
+## What was done
 
-- `package==x.y.z`
+### 1) Dockerfile
+Created a `Dockerfile` that installs dependencies from `requirements.txt` and runs `pytest -v` by default in a clean, non-interactive environment.
 
-### 3) README updates (required)
+### 2) requirements.txt
+Created `requirements.txt` with all dependencies pinned to exact versions (`package==x.y.z`).
 
-Update this README to include:
+### 3) Bug Fix
+A bug was found in `app/http_client.py` in the `request()` method. When `oauth2_token` was a `dict` (not a proper `OAuth2Token` instance), the refresh condition was not triggered and no `Authorization` header was set. The fix adds a `not isinstance(self.oauth2_token, OAuth2Token)` check so any non-`OAuth2Token` value triggers a refresh.
 
-- how to run the tests locally,
-- how to build and run tests with Docker.
+See `Explanation.md` for full details.
 
-### 4) Find + fix a bug (required)
-
-There is a bug somewhere in this repository.
-
-Your tasks:
-
-- Identify the bug.
-- Apply the smallest possible fix to make the tests pass.
-- Keep the change minimal and reviewable (no refactors).
-
-## Constraints
-
-- Keep changes minimal and reviewable.
-- Do not refactor unrelated code.
-- Do not introduce extra tooling unless required.
-- You may add tests and the smallest code change needed to fix the bug.
-
-### 5) EXPLANATION.md (required)
-
-Create `EXPLANATION.md` (max 250 words) containing:
-
-- **What was the bug?**
-- **Why did it happen?**
-- **Why does your fix solve it?**
-- **One realistic case / edge case your tests still don’t cover**
-
-## Submission
-
-- Submit a public GitHub repository URL containing your solution to the Google form link provided.
+### 4) EXPLANATION.md
+Created `Explanation.md` with a full description of the bug, its cause, the fix, and an uncovered edge case.
